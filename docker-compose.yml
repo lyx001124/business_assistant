@@ -1,0 +1,58 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: business_assistant
+      MYSQL_USER: business_app
+      MYSQL_PASSWORD: business_app
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis/redis-stack-server:7.4.0-v8
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    image: ${BACKEND_IMAGE:-business-assistant:local}
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MYSQL_URL: mysql+aiomysql://business_app:business_app@mysql:3306/business_assistant?charset=utf8mb4
+      MYSQL_READONLY_URL: mysql+aiomysql://business_readonly:business_readonly@mysql:3306/business_assistant?charset=utf8mb4
+      REDIS_URL: redis://redis:6379/0
+      CHROMA_PATH: /app/data/chroma
+      API_DOCS_PATH: /app/data/api_docs
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/chroma:/app/data/chroma
+      - ./data/api_docs:/app/data/api_docs:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+  redis_data:

@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "business-assistant"
+version = "0.1.0"
+description = "Multi-agent business data and API documentation assistant"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.34,<1",
+  "pydantic-settings>=2.7,<3",
+  "sqlalchemy>=2.0,<3",
+  "aiomysql>=0.2,<1",
+  "alembic>=1.14,<2",
+  "langchain>=1.0,<2",
+  "langchain-openai>=1.0,<2",
+  "langgraph>=1.0,<2",
+  "langgraph-checkpoint-redis>=0.2,<1",
+  "chromadb>=1.0,<2",
+  "redis>=5.2,<7",
+  "tavily-python>=0.7,<1",
+  "graphviz>=0.20,<1",
+  "httpx>=0.28,<1",
+  "python-jose[cryptography]>=3.4,<4",
+  "passlib[bcrypt]>=1.7,<2",
+  "bcrypt>=4.2,<5",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8.3,<9", "pytest-asyncio>=0.25,<1", "fakeredis>=2.28,<3", "aiosqlite>=0.20,<1"]
+
+[project.scripts]
+business-assistant = "backend.main:run"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/backend", "src/agent"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_mode = "auto"

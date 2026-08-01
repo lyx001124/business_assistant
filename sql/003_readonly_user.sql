@@ -1,0 +1,11 @@
+CREATE USER IF NOT EXISTS 'business_readonly'@'%' IDENTIFIED BY 'business_readonly';
+GRANT SELECT ON business_assistant.categories TO 'business_readonly'@'%';
+GRANT SELECT ON business_assistant.suppliers TO 'business_readonly'@'%';
+GRANT SELECT ON business_assistant.products TO 'business_readonly'@'%';
+GRANT SELECT ON business_assistant.product_suppliers TO 'business_readonly'@'%';
+GRANT SELECT ON business_assistant.customers TO 'business_readonly'@'%';
+GRANT SELECT ON business_assistant.orders TO 'business_readonly'@'%';
+GRANT SELECT ON business_assistant.order_items TO 'business_readonly'@'%';
+GRANT SELECT ON business_assistant.payments TO 'business_readonly'@'%';
+GRANT SELECT ON business_assistant.inventory_movements TO 'business_readonly'@'%';
+FLUSH PRIVILEGES;

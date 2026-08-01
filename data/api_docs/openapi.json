@@ -1,0 +1,17 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Business Demo API", "version": "1.0.0"},
+  "paths": {
+    "/api/v1/business/customers": {
+      "get": {
+        "operationId": "get_customers",
+        "summary": "查询客户列表",
+        "parameters": [
+          {"name": "city", "in": "query", "required": false, "schema": {"type": "string"}},
+          {"name": "tier", "in": "query", "required": false, "schema": {"type": "string"}}
+        ]
+      }
+    }
+  }
+}
+

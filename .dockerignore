@@ -1,0 +1,13 @@
+# Keep credentials, local databases, dependencies and build output out of the Docker context.
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+frontend/node_modules
+frontend/dist
+.pytest_cache
+__pycache__
+*.py[cod]
+data/chroma/*
+!data/chroma/.gitkeep
