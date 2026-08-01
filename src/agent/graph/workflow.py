@@ -23,6 +23,8 @@ class AgentState(TypedDict, total=False):
     trace: dict[str, Any]
     final_answer: str | None
     error: str | None
+    stream_response: bool
+    needs_llm_answer: bool
 
 
 SQL_TEMPLATES: list[tuple[tuple[str, ...], str]] = [
@@ -48,12 +50,15 @@ class AgentEngine:
         docs: ChromaDocumentStore,
         web: WebSearchTool,
         redis_url: str,
+        *,
+        fast_mode: bool = True,
     ) -> None:
         self.llm = llm
         self.db_tool = db_tool
         self.docs = docs
         self.web = web
         self.redis_url = redis_url
+        self.fast_mode = fast_mode
         self._checkpointer_context: Any = None
         self._checkpointer: Any = None
         self.graph = self._build().compile()
@@ -128,13 +133,16 @@ class AgentEngine:
             answer = "API 文档索引为空，请先调用 POST /api/v1/documents/reindex 建立索引。"
         else:
             evidence = "\n\n".join(f"来源：{item['metadata'].get('source')}\n{item['content']}" for item in docs[:3])
-            try:
-                answer = await self.llm.answer(state["user_message"], docs[:3])
-            except Exception:
-                answer = evidence
+            answer = evidence
+            if not self.fast_mode and not state.get("stream_response"):
+                try:
+                    answer = await self.llm.answer(state["user_message"], docs[:3])
+                except Exception:
+                    pass
         result = self._finish(state, answer, "api_docs_agent")
         result["retrieved_docs"] = docs
         result["tool_result"] = {"documents": docs}
+        result["needs_llm_answer"] = bool(docs) and not self.fast_mode and state.get("stream_response", False)
         return result
 
     async def _database(self, state: AgentState) -> AgentState:
@@ -146,12 +154,20 @@ class AgentEngine:
                 return self._error(state, str(exc), "db_agent")
         try:
             result = await self.db_tool.execute(sql)
-            try:
-                answer = await self.llm.answer(state["user_message"], result)
-            except Exception:
-                answer = self._format_rows(result)
+            answer = self._format_rows(result)
+            if not self.fast_mode and not state.get("stream_response"):
+                try:
+                    answer = await self.llm.answer(state["user_message"], result)
+                except Exception:
+                    pass
             output = self._finish(state, answer, "db_agent")
-            output.update({"sql": result["sql"], "tool_result": result})
+            output.update(
+                {
+                    "sql": result["sql"],
+                    "tool_result": result,
+                    "needs_llm_answer": not self.fast_mode and state.get("stream_response", False),
+                }
+            )
             return output
         except Exception as exc:
             return self._error(state, f"业务查询失败：{exc}", "db_agent")
@@ -193,14 +209,14 @@ class AgentEngine:
         body = ["| " + " | ".join(str(row.get(col, "")) for col in columns) + " |" for row in rows]
         return "\n".join([header, separator, *body])
 
-    async def invoke(self, session_id: str, message: str, history: list[dict[str, str]] | None = None) -> AgentState:
-        initial: AgentState = {"session_id": session_id, "user_message": message, "messages": history or [], "route": None, "trace": {}, "retrieved_docs": []}
+    async def invoke(self, session_id: str, message: str, history: list[dict[str, str]] | None = None, *, stream_response: bool = False) -> AgentState:
+        initial: AgentState = {"session_id": session_id, "user_message": message, "messages": history or [], "route": None, "trace": {}, "retrieved_docs": [], "stream_response": stream_response}
         return await self.graph.ainvoke(initial, config={"configurable": {"thread_id": session_id}})
 
     async def stream_events(self, session_id: str, message: str, history: list[dict[str, str]] | None = None) -> AsyncIterator[dict[str, Any]]:
         yield {"type": "status", "status": "started"}
         try:
-            result = await self.invoke(session_id, message, history)
+            result = await self.invoke(session_id, message, history, stream_response=True)
         except Exception as exc:
             yield {"type": "error", "error": f"Agent 执行失败：{exc}"}
             return
@@ -217,9 +233,22 @@ class AgentEngine:
         if result.get("error"):
             yield {"type": "error", "error": result["error"]}
             return
-        answer = result.get("final_answer") or ""
-        for start in range(0, len(answer), 24):
-            yield {"type": "reply_delta", "delta": answer[start : start + 24]}
+        if result.get("needs_llm_answer"):
+            emitted = False
+            try:
+                async for delta in self.llm.stream_answer(message, result.get("tool_result")):
+                    emitted = True
+                    yield {"type": "reply_delta", "delta": delta}
+            except Exception as exc:
+                if not emitted:
+                    yield {"type": "reply_delta", "delta": result.get("final_answer") or ""}
+                else:
+                    yield {"type": "error", "error": f"模型流式输出中断：{exc}"}
+                    return
+        else:
+            answer = result.get("final_answer") or ""
+            if answer:
+                yield {"type": "reply_delta", "delta": answer}
         yield {"type": "trace", "trace": result.get("trace", {})}
         yield {"type": "complete", "success": True}
 

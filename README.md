@@ -20,6 +20,8 @@ FastAPI ── MySQL（业务数据、会话、消息）
 
 MySQL Agent 使用独立只读账号，并执行关键字、单语句、表白名单、超时和行数限制。DeepSeek 未配置时，确定性查询、文档检索、流程图和元问题仍可工作；需要模型生成 SQL 或执行 Supervisor 的问题会返回明确提示。
 
+默认启用快速模式：MySQL 查询结果直接格式化为 Markdown，API 文档直接返回 Top-3 证据，不再进行第二次模型总结；只有无法匹配预置 SQL 的复杂查询才调用 DeepSeek 生成 SQL。Chroma 只召回 Top-30 候选进行重排，减少文档量增长后的检索开销。
+
 ## 本地完整启动
 
 后端启动后，在 `frontend` 目录运行：
@@ -168,6 +170,17 @@ EMBEDDING_BASE_URL=
 ```
 
 变更 Embedding 后必须重新调用 `POST /api/v1/documents/reindex`。
+
+### 响应性能与流式输出
+
+```env
+FAST_MODE=true
+DEEPSEEK_TIMEOUT_SECONDS=20
+DEEPSEEK_MAX_RETRIES=1
+CHROMA_CANDIDATE_LIMIT=30
+```
+
+`FAST_MODE=true` 时，数据库和文档路径直接返回工具结果，避免二次模型调用。设为 `false` 时，SSE 接口通过模型 `astream` 实时发送 `reply_delta` token；同步接口仍等待完整模型回复。快速模式中的本地结果不需要模型生成，因此会作为单个 `reply_delta` 立即发送。
 
 ### 服务检查
 

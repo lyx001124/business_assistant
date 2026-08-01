@@ -1,5 +1,6 @@
 import json
 import re
+from collections.abc import AsyncIterator
 from typing import Any
 
 from langchain_openai import ChatOpenAI
@@ -19,6 +20,8 @@ class DeepSeekClient:
         model: str,
         temperature: float = 0,
         chat_model: Any | None = None,
+        timeout: int = 20,
+        max_retries: int = 1,
     ) -> None:
         self.configured = bool(api_key) or chat_model is not None
         self.model = chat_model
@@ -28,8 +31,8 @@ class DeepSeekClient:
                 base_url=base_url,
                 model=model,
                 temperature=temperature,
-                timeout=60,
-                max_retries=2,
+                timeout=timeout,
+                max_retries=max_retries,
             )
 
     async def _ask(self, prompt: str) -> str:
@@ -60,3 +63,19 @@ class DeepSeekClient:
             ANSWER_PROMPT.format(message=message, tool_result=json.dumps(tool_result, ensure_ascii=False, default=str))
         )
 
+    async def stream_answer(self, message: str, tool_result: Any) -> AsyncIterator[str]:
+        if self.model is None:
+            raise DeepSeekNotConfigured("DeepSeek 未配置，请设置 DEEPSEEK_API_KEY")
+        prompt = ANSWER_PROMPT.format(
+            message=message,
+            tool_result=json.dumps(tool_result, ensure_ascii=False, default=str),
+        )
+        async for chunk in self.model.astream(prompt):
+            content = getattr(chunk, "content", chunk)
+            if isinstance(content, list):
+                content = "".join(
+                    str(item.get("text", "")) if isinstance(item, dict) else str(item)
+                    for item in content
+                )
+            if content:
+                yield str(content)

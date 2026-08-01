@@ -26,15 +26,25 @@ class Container:
             settings.embedding_model,
             settings.embedding_api_key,
             settings.embedding_base_url,
+            candidate_limit=settings.chroma_candidate_limit,
         )
         self.llm = DeepSeekClient(
             settings.deepseek_api_key,
             settings.deepseek_base_url,
             settings.deepseek_model,
             settings.deepseek_temperature,
+            timeout=settings.deepseek_timeout_seconds,
+            max_retries=settings.deepseek_max_retries,
         )
         self.web = WebSearchTool(settings.tavily_api_key, settings.web_search_enabled)
-        self.agent = AgentEngine(self.llm, self.query_tool, self.docs, self.web, settings.redis_url)
+        self.agent = AgentEngine(
+            self.llm,
+            self.query_tool,
+            self.docs,
+            self.web,
+            settings.redis_url,
+            fast_mode=settings.fast_mode,
+        )
         self.redis: Any = None
         self.controls = RuntimeControls()
 

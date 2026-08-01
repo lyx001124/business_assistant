@@ -50,11 +50,12 @@ def lexical_features(text: str) -> set[str]:
 class ChromaDocumentStore:
     collection_name = "api_documents"
 
-    def __init__(self, path: Path, docs_path: Path, embedding_provider: str = "hash", embedding_model: str = "text-embedding-3-small", api_key: str = "", base_url: str = "") -> None:
+    def __init__(self, path: Path, docs_path: Path, embedding_provider: str = "hash", embedding_model: str = "text-embedding-3-small", api_key: str = "", base_url: str = "", *, candidate_limit: int = 30) -> None:
         self.path = Path(path)
         self.docs_path = Path(docs_path)
         self.embedding_provider = embedding_provider.lower().strip()
         self.embedding_model = embedding_model
+        self.candidate_limit = candidate_limit
         self.embedding_client = None
         if self.embedding_provider == "openai" and api_key:
             from langchain_openai import OpenAIEmbeddings
@@ -115,7 +116,7 @@ class ChromaDocumentStore:
             return []
         result = self.collection.query(
             query_embeddings=[self._embed_query(query)],
-            n_results=self.collection.count(),
+            n_results=min(self.collection.count(), self.candidate_limit),
         )
         documents = result.get("documents", [[]])[0]
         metadatas = result.get("metadatas", [[]])[0]

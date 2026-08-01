@@ -37,3 +37,22 @@ def test_lexical_reranking_prefers_matching_source(tmp_path: Path) -> None:
     store = ChromaDocumentStore(tmp_path / "chroma", docs_path)
     store.reindex()
     assert store.search("get_orders 接口参数")[0]["metadata"]["source"] == "orders.md"
+
+
+def test_search_limits_chroma_candidates(tmp_path: Path) -> None:
+    docs_path = tmp_path / "docs"
+    docs_path.mkdir()
+    for index in range(40):
+        (docs_path / f"doc-{index}.md").write_text(f"订单文档 {index}", encoding="utf-8")
+    store = ChromaDocumentStore(tmp_path / "chroma", docs_path, candidate_limit=12)
+    store.reindex()
+    original_query = store.collection.query
+    captured: dict[str, int] = {}
+
+    def query(**kwargs):
+        captured["n_results"] = kwargs["n_results"]
+        return original_query(**kwargs)
+
+    store.collection.query = query
+    store.search("订单")
+    assert captured["n_results"] == 12

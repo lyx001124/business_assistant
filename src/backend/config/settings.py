@@ -31,6 +31,10 @@ class Settings(BaseSettings):
     deepseek_base_url: str = "https://api.deepseek.com"
     deepseek_model: str = "deepseek-chat"
     deepseek_temperature: float = 0
+    deepseek_timeout_seconds: int = Field(default=20, ge=5, le=120)
+    deepseek_max_retries: int = Field(default=1, ge=0, le=5)
+    fast_mode: bool = True
+    chroma_candidate_limit: int = Field(default=30, ge=5, le=200)
 
     tavily_api_key: str = ""
     web_search_enabled: bool = False
