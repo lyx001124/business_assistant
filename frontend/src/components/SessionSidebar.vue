@@ -26,7 +26,8 @@ async function remove(id: string) {
 
 <template>
   <aside :class="['session-sidebar', { open }]">
-    <button class="new-session" type="button" @click="newSession"><el-icon><Plus /></el-icon>新建分析会话</button>
+    <div class="sidebar-companion"><span>✦</span><div><strong>明日香的作战台</strong><small>让每个数据问题都有答案</small></div></div>
+    <button class="new-session" type="button" @click="newSession"><el-icon><Plus /></el-icon>开启新对话</button>
     <label class="session-search">
       <el-icon><Search /></el-icon>
       <input v-model="keyword" placeholder="搜索历史会话" />
@@ -48,9 +49,8 @@ async function remove(id: string) {
       </button>
     </div>
     <div class="sidebar-footer">
-      <span>MySQL</span><span>Chroma</span><span>Redis</span>
+      <span>MySQL</span><span>Chroma</span><span>Redis</span><i>READY</i>
     </div>
   </aside>
   <button v-if="open" class="sidebar-backdrop" aria-label="关闭侧栏" @click="emit('close')"></button>
 </template>
-

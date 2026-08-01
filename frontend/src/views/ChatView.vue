@@ -4,6 +4,7 @@ import { Menu, RefreshRight, TrendCharts } from '@element-plus/icons-vue'
 import ChatComposer from '@/components/ChatComposer.vue'
 import MessageBubble from '@/components/MessageBubble.vue'
 import SessionSidebar from '@/components/SessionSidebar.vue'
+import AnimeGuide from '@/components/AnimeGuide.vue'
 import { useChatStore } from '@/stores/chat'
 
 const store = useChatStore()
@@ -39,15 +40,17 @@ watch(
       <div ref="messageScroll" class="message-scroll">
         <div v-if="store.loadingMessages" class="page-state">正在读取历史消息...</div>
         <section v-else-if="!store.messages.length" class="welcome-panel">
-          <div class="welcome-orbit"><el-icon><TrendCharts /></el-icon></div>
-          <p class="eyebrow">ENTERPRISE DATA · API KNOWLEDGE · REAL-TIME TRACE</p>
-          <h2>从业务问题，到可验证的答案</h2>
-          <p>连接 MySQL 业务数据和 Chroma 文档知识，由 LangGraph 自动选择查询、检索、搜索或制图路径。</p>
-          <div class="suggestion-grid">
-            <button v-for="item in examples" :key="item.title" type="button" @click="store.send(item.text)">
-              <span>{{ item.icon }}</span><div><strong>{{ item.title }}</strong><small>{{ item.text }}</small></div>
-            </button>
+          <div class="welcome-copy">
+            <p class="eyebrow">BUSINESS INSIGHT COMPANION</p>
+            <div class="welcome-badge"><el-icon><TrendCharts /></el-icon> 数据与知识，随时待命</div>
+            <h2>你好，我是明日香！<br /><span>今天想知道什么？</span></h2>
+            <div class="suggestion-grid">
+              <button v-for="item in examples" :key="item.title" type="button" @click="store.send(item.text)">
+                <span>{{ item.icon }}</span><div><strong>{{ item.title }}</strong><small>{{ item.text }}</small></div>
+              </button>
+            </div>
           </div>
+          <div class="welcome-character"><AnimeGuide /><div class="character-note">别磨蹭，快把问题交给我！<span>✦</span></div></div>
         </section>
         <div v-else class="message-list">
           <MessageBubble v-for="message in store.messages" :key="message.id" :message="message" />

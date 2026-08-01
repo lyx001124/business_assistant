@@ -5,7 +5,8 @@ import { errorMessage } from '@/api/http'
 import type { Message, Session, StreamEvent } from '@/api/types'
 
 const now = () => new Date().toISOString()
-const localId = () => `local_${crypto.randomUUID()}`
+let localIdSequence = 0
+const localId = () => `local_${crypto.randomUUID()}_${localIdSequence++}`
 
 export const useChatStore = defineStore('chat', () => {
   const sessions = ref<Session[]>([])
@@ -79,7 +80,16 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
-  function applyStreamEvent(event: StreamEvent, assistant: Message): void {
+  function updateAssistant(assistantId: string, changes: Partial<Message>): Message | null {
+    const index = messages.value.findIndex((item) => item.id === assistantId)
+    const current = messages.value[index]
+    if (!current || current.role !== 'assistant') return null
+    const updated = { ...current, ...changes }
+    messages.value.splice(index, 1, updated)
+    return updated
+  }
+
+  function applyStreamEvent(event: StreamEvent, assistantId: string): void {
     if (event.type === 'status') streamStatus.value = '正在分析请求'
     if (event.type === 'route') {
       currentRoute.value = event.route || ''
@@ -89,11 +99,17 @@ export const useChatStore = defineStore('chat', () => {
       currentTool.value = event.tool || ''
       streamStatus.value = '正在调用业务工具'
     }
-    if (event.type === 'reply_delta') assistant.content += event.delta || ''
-    if (event.type === 'trace') assistant.trace = event.trace || {}
+    const assistant = messages.value.find((item) => item.id === assistantId)
+    if (!assistant || assistant.role !== 'assistant') return
+    if (event.type === 'reply_delta') {
+      updateAssistant(assistantId, { content: assistant.content + (event.delta || '') })
+    }
+    if (event.type === 'trace') updateAssistant(assistantId, { trace: event.trace || {} })
     if (event.type === 'error') {
-      assistant.error = true
-      assistant.content += event.error || '处理失败'
+      updateAssistant(assistantId, {
+        error: true,
+        content: assistant.content + (event.error || '处理失败'),
+      })
     }
     if (event.type === 'complete') streamStatus.value = '处理完成'
   }
@@ -112,6 +128,7 @@ export const useChatStore = defineStore('chat', () => {
       id: localId(), session_id: sessionId, role: 'assistant', content: '', created_at: now(), streaming: true,
     }
     messages.value.push(userMessage, assistantMessage)
+    const assistantId = assistantMessage.id
     sending.value = true
     lastError.value = ''
     streamStatus.value = '正在连接助手'
@@ -119,18 +136,23 @@ export const useChatStore = defineStore('chat', () => {
     currentTool.value = ''
     streamController = new AbortController()
     try {
-      await streamChat(sessionId, text, (event) => applyStreamEvent(event, assistantMessage), streamController.signal)
-      if (!assistantMessage.content) assistantMessage.content = '请求已完成，但没有返回正文。'
+      await streamChat(sessionId, text, (event) => applyStreamEvent(event, assistantId), streamController.signal)
+      const assistant = messages.value.find((item) => item.id === assistantId)
+      if (assistant && !assistant.content) {
+        updateAssistant(assistantId, { content: '请求已完成，但没有返回正文。' })
+      }
     } catch (error) {
+      const assistant = messages.value.find((item) => item.id === assistantId)
+      if (!assistant) return
       if (error instanceof DOMException && error.name === 'AbortError') {
-        assistantMessage.content ||= '已停止生成。'
+        updateAssistant(assistantId, { content: assistant.content || '已停止生成。' })
       } else {
-        assistantMessage.error = true
-        assistantMessage.content ||= errorMessage(error)
-        lastError.value = assistantMessage.content
+        const content = assistant.content || errorMessage(error)
+        updateAssistant(assistantId, { error: true, content })
+        lastError.value = content
       }
     } finally {
-      assistantMessage.streaming = false
+      updateAssistant(assistantId, { streaming: false })
       sending.value = false
       streamController = null
       await refreshSessionList()

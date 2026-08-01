@@ -19,11 +19,9 @@ class ChatService:
 
     async def chat(self, session_id: str, message: str, request_id: str | None = None) -> ChatResponse:
         request_id = request_id or f"req_{uuid4().hex}"
-        if await self.repo.get(session_id) is None:
-            raise SessionNotFoundError(session_id)
-        previous = await self.repo.messages(session_id)
+        previous = await self.repo.recent_messages(session_id)
         await self.repo.add_message(session_id, "user", message, request_id)
-        history = [{"role": item.role, "content": item.content} for item in previous[-20:]]
+        history = [{"role": item.role, "content": item.content} for item in previous]
         result = await self.engine.invoke(session_id, message, history)
         reply = result.get("final_answer") or "未生成回复"
         trace = result.get("trace", {})
@@ -42,15 +40,19 @@ class ChatService:
 
     async def stream(self, session_id: str, message: str, request_id: str | None = None) -> AsyncIterator[str]:
         request_id = request_id or f"req_{uuid4().hex}"
-        if await self.repo.get(session_id) is None:
-            raise SessionNotFoundError(session_id)
-        previous = await self.repo.messages(session_id)
+        # Flush an SSE frame before history persistence and agent execution.
+        yield self.engine.to_sse(
+            {"type": "status", "status": "started", "request_id": request_id}
+        )
+        previous = await self.repo.recent_messages(session_id)
         await self.repo.add_message(session_id, "user", message, request_id)
-        history = [{"role": item.role, "content": item.content} for item in previous[-20:]]
+        history = [{"role": item.role, "content": item.content} for item in previous]
         reply_parts: list[str] = []
         final_trace: dict = {}
         had_error = False
         async for event in self.engine.stream_events(session_id, message, history):
+            if event["type"] == "status" and event.get("status") == "started":
+                continue
             event["request_id"] = request_id
             if event["type"] == "reply_delta":
                 reply_parts.append(event["delta"])
@@ -62,4 +64,3 @@ class ChatService:
             yield self.engine.to_sse(event)
         reply = "".join(reply_parts) or ("处理失败" if had_error else "未生成回复")
         await self.repo.add_message(session_id, "assistant", reply, request_id, final_trace)
-

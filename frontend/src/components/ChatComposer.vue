@@ -27,6 +27,6 @@ function keydown(event: KeyboardEvent) {
       <button v-if="sending" type="button" class="stop-button" title="停止生成" @click="emit('cancel')"><el-icon><VideoPause /></el-icon></button>
       <button v-else type="button" class="send-button" :disabled="!text.trim()" title="发送" @click="submit"><el-icon><Promotion /></el-icon></button>
     </div>
-    <small>Enter 发送 · Shift + Enter 换行 · AI 结果可能存在误差，请核对重要业务数据</small>
+    <small><span>✦</span> Enter 发送 · Shift + Enter 换行 · 重要业务数据请再次核对</small>
   </div>
 </template>
