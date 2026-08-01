@@ -9,10 +9,13 @@ on:
   workflow_dispatch:
     inputs:
       deploy:
-        description: 'Deploy the pushed image after a successful build'
+        description: Deploy the pushed image after a successful build
         required: false
-        default: false
-        type: boolean
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 env:
   REGISTRY: ghcr.io
@@ -114,7 +117,7 @@ jobs:
     if: >-
       github.event_name != 'pull_request' &&
       github.ref == 'refs/heads/main' &&
-      (vars.ENABLE_DEPLOY == 'true' || inputs.deploy == true)
+      (vars.ENABLE_DEPLOY == 'true' || inputs.deploy == 'true')
     environment:
       name: production
     permissions:
