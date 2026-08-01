@@ -1,0 +1,137 @@
+# OrderErrorCode Enum | Saleor Commerce Documentation
+
+Source URL: https://docs.saleor.io/api-reference/orders/enums/order-error-code
+Document type: ecommerce-business
+
+OrderErrorCode Enum | Saleor Commerce Documentation
+
+Skip to main content
+
+ 🔧 Let's build together. Join Saleor dev community on Discord.
+
+
+ Join the community
+
+
+ Copy for LLMOn this page
+No description
+
+Values​
+
+BILLING_ADDRESS_NOT_SET
+​
+
+CANNOT_CANCEL_FULFILLMENT
+​
+
+CANNOT_CANCEL_ORDER
+​
+
+CANNOT_DELETE
+​
+
+CANNOT_DISCOUNT
+​
+
+CANNOT_REFUND
+​
+
+CANNOT_FULFILL_UNPAID_ORDER
+​
+
+CAPTURE_INACTIVE_PAYMENT
+​
+
+GIFT_CARD_LINE
+​
+
+NOT_EDITABLE
+​
+
+FULFILL_ORDER_LINE
+​
+
+GRAPHQL_ERROR
+​
+
+INVALID
+​
+
+PRODUCT_NOT_PUBLISHED
+​
+
+PRODUCT_UNAVAILABLE_FOR_PURCHASE
+​
+
+NOT_FOUND
+​
+
+ORDER_NO_SHIPPING_ADDRESS
+​
+
+PAYMENT_ERROR
+​
+
+PAYMENT_MISSING
+​
+
+TRANSACTION_ERROR
+​
+
+REQUIRED
+​
+
+SHIPPING_METHOD_NOT_APPLICABLE
+​
+
+SHIPPING_METHOD_REQUIRED
+​
+
+TAX_ERROR
+​
+
+UNIQUE
+​
+
+VOID_INACTIVE_PAYMENT
+​
+
+ZERO_QUANTITY
+​
+
+INVALID_QUANTITY
+​
+
+INSUFFICIENT_STOCK
+​
+
+DUPLICATED_INPUT_ITEM
+​
+
+NOT_AVAILABLE_IN_CHANNEL
+​
+
+CHANNEL_INACTIVE
+​
+
+INVALID_VOUCHER
+​
+
+INVALID_VOUCHER_CODE
+​
+
+NON_EDITABLE_GIFT_LINE
+​
+
+NON_REMOVABLE_GIFT_LINE
+​
+
+MISSING_ADDRESS_DATA
+​
+
+Member Of​
+
+OrderError
+ object
+Values
+Member Of

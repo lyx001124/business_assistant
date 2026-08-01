@@ -1,0 +1,122 @@
+# CheckoutErrorCode Enum | Saleor Commerce Documentation
+
+Source URL: https://docs.saleor.io/api-reference/checkout/enums/checkout-error-code
+Document type: ecommerce-business
+
+CheckoutErrorCode Enum | Saleor Commerce Documentation
+
+Skip to main content
+
+ 🔧 Let's build together. Join Saleor dev community on Discord.
+
+
+ Join the community
+
+
+ Copy for LLMOn this page
+No description
+
+Values​
+
+BILLING_ADDRESS_NOT_SET
+​
+
+CHECKOUT_NOT_FULLY_PAID
+​
+
+GRAPHQL_ERROR
+​
+
+PRODUCT_NOT_PUBLISHED
+​
+
+PRODUCT_UNAVAILABLE_FOR_PURCHASE
+​
+
+INSUFFICIENT_STOCK
+​
+
+INVALID
+​
+
+INVALID_SHIPPING_METHOD
+​
+
+NOT_FOUND
+​
+
+PAYMENT_ERROR
+​
+
+QUANTITY_GREATER_THAN_LIMIT
+​
+
+REQUIRED
+​
+
+SHIPPING_ADDRESS_NOT_SET
+​
+
+SHIPPING_METHOD_NOT_APPLICABLE
+​
+
+DELIVERY_METHOD_NOT_APPLICABLE
+​
+
+SHIPPING_METHOD_NOT_SET
+​
+
+SHIPPING_NOT_REQUIRED
+​
+
+TAX_ERROR
+​
+
+UNIQUE
+​
+
+VOUCHER_NOT_APPLICABLE
+​
+
+GIFT_CARD_NOT_APPLICABLE
+​
+
+ZERO_QUANTITY
+​
+
+MISSING_CHANNEL_SLUG
+​
+
+CHANNEL_INACTIVE
+​
+
+UNAVAILABLE_VARIANT_IN_CHANNEL
+​
+
+EMAIL_NOT_SET
+​
+
+NO_LINES
+​
+
+INACTIVE_PAYMENT
+​
+
+NON_EDITABLE_GIFT_LINE
+​
+
+NON_REMOVABLE_GIFT_LINE
+​
+
+SHIPPING_CHANGE_FORBIDDEN
+​
+
+MISSING_ADDRESS_DATA
+​
+
+Member Of​
+
+CheckoutError
+ object
+Values
+Member Of
