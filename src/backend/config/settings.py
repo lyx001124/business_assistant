@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     deepseek_max_retries: int = Field(default=1, ge=0, le=5)
     fast_mode: bool = True
     chroma_candidate_limit: int = Field(default=30, ge=5, le=200)
+    chroma_retrieval_mode: str = "hybrid"
 
     tavily_api_key: str = ""
     web_search_enabled: bool = False
@@ -70,6 +71,14 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return [part.strip() for part in value.split(",") if part.strip()]
         return value
+
+    @field_validator("chroma_retrieval_mode")
+    @classmethod
+    def validate_retrieval_mode(cls, value: str) -> str:
+        normalized = value.lower().strip()
+        if normalized not in {"baseline", "hybrid"}:
+            raise ValueError("CHROMA_RETRIEVAL_MODE 必须为 baseline 或 hybrid")
+        return normalized
 
     @property
     def deepseek_configured(self) -> bool:

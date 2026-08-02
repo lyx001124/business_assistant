@@ -1,0 +1,98 @@
+{
+  "mode": "baseline",
+  "dataset_size": 100,
+  "route": {
+    "accuracy": 0.76,
+    "macro_precision": 0.8147,
+    "macro_recall": 0.725,
+    "macro_f1": 0.7313,
+    "per_label": {
+      "api_docs": {
+        "precision": 0.8824,
+        "recall": 0.75,
+        "f1": 0.8108
+      },
+      "database": {
+        "precision": 0.7353,
+        "recall": 1.0,
+        "f1": 0.8475
+      },
+      "diagram": {
+        "precision": 0.9375,
+        "recall": 1.0,
+        "f1": 0.9677
+      },
+      "meta": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667
+      },
+      "supervisor": {
+        "precision": 0.3333,
+        "recall": 0.6,
+        "f1": 0.4286
+      },
+      "web": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667
+      }
+    },
+    "confusion": {
+      "meta": {
+        "meta": 10,
+        "supervisor": 7,
+        "diagram": 1,
+        "database": 2
+      },
+      "api_docs": {
+        "api_docs": 15,
+        "supervisor": 3,
+        "database": 2
+      },
+      "database": {
+        "database": 25
+      },
+      "diagram": {
+        "diagram": 15
+      },
+      "web": {
+        "web": 5,
+        "supervisor": 2,
+        "api_docs": 2,
+        "database": 1
+      },
+      "supervisor": {
+        "supervisor": 6,
+        "database": 4
+      }
+    },
+    "supervisor_rate": 0.18
+  },
+  "retrieval": {
+    "recall@1": 0.35,
+    "recall@3": 0.4,
+    "recall@5": 0.4,
+    "precision@3": 0.15,
+    "precision@5": 0.11,
+    "mrr": 0.375,
+    "ndcg@3": 0.4065,
+    "ndcg@5": 0.4474,
+    "source_hit": 0.4
+  },
+  "answer": {
+    "fact_coverage": 0.6818,
+    "answer_success_rate": 0.6364,
+    "unsupported_claim_rate": null,
+    "note": "Database and web answers require live services and are reported as skipped."
+  },
+  "latency_ms": {
+    "average": 0.747,
+    "p95": 2.873
+  },
+  "skipped": {
+    "database": 25,
+    "web": 10,
+    "supervisor": 10
+  }
+}

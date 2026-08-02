@@ -27,6 +27,7 @@ class Container:
             settings.embedding_api_key,
             settings.embedding_base_url,
             candidate_limit=settings.chroma_candidate_limit,
+            retrieval_mode=settings.chroma_retrieval_mode,
         )
         self.llm = DeepSeekClient(
             settings.deepseek_api_key,

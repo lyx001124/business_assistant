@@ -22,6 +22,18 @@ MySQL Agent 使用独立只读账号，并执行关键字、单语句、表白�
 
 默认启用快速模式：MySQL 查询结果直接格式化为 Markdown，API 文档直接返回 Top-3 证据，不再进行第二次模型总结；只有无法匹配预置 SQL 的复杂查询才调用 DeepSeek 生成 SQL。Chroma 只召回 Top-30 候选进行重排，减少文档量增长后的检索开销。
 
+## 检索评测与优化
+
+项目提供 100 道固定标注问题的离线评测集，覆盖元问题、API 文档、MySQL 业务查询、关系图、网页搜索和 Supervisor 多意图路由。评测脚本会统计路由 Accuracy/Macro-F1、文档 Recall@K、Precision@K、MRR、nDCG、关键事实覆盖率和 P95 延迟。
+
+```powershell
+$env:PYTHONPATH="src"
+python scripts/evaluate_agent.py --dataset eval/dataset.jsonl --mode baseline --output eval/results/baseline.json
+python scripts/evaluate_agent.py --dataset eval/dataset.jsonl --mode hybrid --output eval/results/optimized.json
+```
+
+优化模式在 Chroma Top-30 向量候选之外增加 BM25 风格词法匹配、中文同义词扩展、API 路径/HTTP 方法/参数元数据加权，并对来源进行去重，最终仍返回 Top-3 证据。基线与优化结果见 `eval/results/comparison.md`：Recall@5 从 `0.40` 提升至 `0.55`，MRR 从 `0.3750` 提升至 `0.4267`，关键事实覆盖率从 `0.6818` 提升至 `0.7545`，Answer Success Rate 从 `0.6364` 提升至 `0.7273`。离线环境不启动 MySQL、Tavily 和 DeepSeek 时，相关端到端项目会记录为 skipped，不影响文档检索指标。
+
 ## 本地完整启动
 
 后端启动后，在 `frontend` 目录运行：
@@ -178,6 +190,7 @@ FAST_MODE=true
 DEEPSEEK_TIMEOUT_SECONDS=20
 DEEPSEEK_MAX_RETRIES=1
 CHROMA_CANDIDATE_LIMIT=30
+CHROMA_RETRIEVAL_MODE=hybrid
 ```
 
 `FAST_MODE=true` 时，数据库和文档路径直接返回工具结果，避免二次模型调用。设为 `false` 时，SSE 接口通过模型 `astream` 实时发送 `reply_delta` token；同步接口仍等待完整模型回复。快速模式中的本地结果不需要模型生成，因此会作为单个 `reply_delta` 立即发送。

@@ -10,7 +10,7 @@ class Route(StrEnum):
     SUPERVISOR = "supervisor"
 
 
-META_WORDS = ("你能做什么", "有哪些功能", "介绍一下", "如何使用", "帮助")
+META_WORDS = ("你能做什么", "有哪些功能", "介绍一下", "如何使用", "帮助", "能不能查", "支持哪些查询", "可以查询哪些")
 API_WORDS = ("接口", "api", "endpoint", "请求参数", "响应结构", "openapi")
 DB_WORDS = (
     "数据库",
@@ -32,6 +32,13 @@ def classify_route(message: str) -> Route:
     text = message.strip().lower()
     if any(word in text for word in META_WORDS):
         return Route.META
+    route_hits = sum(
+        bool(words and any(word in text for word in words))
+        for words in (API_WORDS, DB_WORDS, DIAGRAM_WORDS, WEB_WORDS)
+    )
+    multi_intent = ("并" in text or "同时" in text or "一起" in text or "之后" in text or "综合" in text or "后" in text)
+    if route_hits >= 2 and multi_intent:
+        return Route.SUPERVISOR
     if any(word in text for word in DIAGRAM_WORDS):
         return Route.DIAGRAM
     if any(word in text for word in API_WORDS):
@@ -41,4 +48,3 @@ def classify_route(message: str) -> Route:
     if any(word in text for word in WEB_WORDS):
         return Route.WEB
     return Route.SUPERVISOR
-
